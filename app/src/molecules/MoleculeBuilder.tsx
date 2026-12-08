@@ -272,7 +272,7 @@ export default function MoleculeBuilder() {
             const center = group.reduce((sum, atom) => sum + atom.x, 0) / group.length
             const bottom = Math.max(...group.map(atom => atom.y)) + 78
             const recognized = knownCompound(group, workspace.bonds)
-            return <g key={group[0].id} className="mb-model-label"><text x={center} y={Math.min(585, bottom)} textAnchor="middle">{recognized?.formula ?? formula(group)}{recognized ? ` · ${recognized.name}` : ''}</text></g>
+            return <g key={group[0].id} className="mb-model-label"><text x={center} y={Math.min(585, bottom)} textAnchor="middle">{recognized?.formula ?? formula(group, workspace.bonds)}{recognized ? ` · ${recognized.name}` : ''}</text></g>
           })}
           {workspace.atoms.map(atom => {
             const info = element(atom.symbol), open = Math.max(0, info.capacity - usedCapacity(atom.id, workspace.bonds))

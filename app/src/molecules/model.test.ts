@@ -107,9 +107,54 @@ describe('molecule builder chemistry boundaries', () => {
     for (let i = 0; i < 3; i++) workspace = connect(workspace, `o${i}`, `h${i}`).workspace
     for (let i = 0; i < 2; i++) workspace = connect(workspace, 'al', `o${i}`).workspace
     expect(knownName(atoms, workspace.bonds)).toBeNull()
+    expect(formula(atoms.slice(0, 5), workspace.bonds)).toBe('Al(OH)₂')
     workspace = connect(workspace, 'al', 'o2').workspace
     expect(knownCompound(atoms, workspace.bonds)).toMatchObject({ name: 'Aluminum hydroxide', formula: 'Al(OH)₃' })
+    expect(formula(atoms, workspace.bonds)).toBe('Al(OH)₃')
     expect(ionicCharge(atoms[1], workspace.bonds)).toBe(-1)
+  })
+
+  it('formats one connected hydroxide group without grouping water or an unbonded H and O', () => {
+    const atoms = [atom('na', 'Na'), atom('o', 'O'), atom('h', 'H')]
+    const joined = connect(connect(empty(atoms), 'o', 'h').workspace, 'na', 'o').workspace
+    expect(formula(atoms, joined.bonds)).toBe('NaOH')
+    expect(formula(atoms, [])).toBe('NaHO')
+    const water = [atom('o', 'O'), atom('h1', 'H'), atom('h2', 'H')]
+    const bondedWater = connect(connect(empty(water), 'o', 'h1').workspace, 'o', 'h2').workspace
+    expect(formula(water, bondedWater.bonds)).toBe('H₂O')
+  })
+
+  it('groups only −1 oxygens singly bonded to hydrogen', () => {
+    const atoms = [atom('mn', 'Mn'), atom('o1', 'O'), atom('h1', 'H'), atom('o2', 'O'), atom('h2', 'H')]
+    let workspace = empty(atoms)
+    for (const [a, b] of [['o1', 'h1'], ['o2', 'h2'], ['mn', 'o1'], ['mn', 'o2']]) {
+      workspace = connect(workspace, a, b).workspace
+    }
+    expect(formula(atoms, workspace.bonds)).toBe('Mn(OH)₂')
+    expect(ionicCharge(atoms[1], workspace.bonds)).toBe(-1)
+    const ruthenium = [atom('ru', 'Ru'), ...Array.from({ length: 3 }, (_, i) => [atom(`ro${i}`, 'O'), atom(`rh${i}`, 'H')]).flat()]
+    let rutheniumWorkspace = empty(ruthenium)
+    for (let i = 0; i < 3; i++) {
+      rutheniumWorkspace = connect(rutheniumWorkspace, `ro${i}`, `rh${i}`).workspace
+      rutheniumWorkspace = connect(rutheniumWorkspace, 'ru', `ro${i}`).workspace
+    }
+    expect(formula(ruthenium, rutheniumWorkspace.bonds)).toBe('Ru(OH)₃')
+    const zinc = [atom('zn', 'Zn'), ...Array.from({ length: 2 }, (_, i) => [atom(`zo${i}`, 'O'), atom(`zh${i}`, 'H')]).flat()]
+    let zincWorkspace = empty(zinc)
+    for (let i = 0; i < 2; i++) {
+      zincWorkspace = connect(zincWorkspace, `zo${i}`, `zh${i}`).workspace
+      zincWorkspace = connect(zincWorkspace, 'zn', `zo${i}`).workspace
+    }
+    expect(formula(zinc, zincWorkspace.bonds)).toBe('Zn(OH)₂')
+    const peroxide = [atom('p1', 'O'), atom('p2', 'O'), atom('ph1', 'H'), atom('ph2', 'H')]
+    const peroxideBonds = [['p1', 'p2'], ['p1', 'ph1'], ['p2', 'ph2']].reduce(
+      (current, [a, b]) => connect(current, a, b).workspace, empty(peroxide),
+    )
+    expect(formula(peroxide, peroxideBonds.bonds)).toBe('H₂O₂')
+    const neutralOH = [atom('c', 'C'), atom('co', 'O'), atom('ch', 'H')]
+    const neutralBonds = connect(connect(empty(neutralOH), 'c', 'co').workspace, 'co', 'ch').workspace.bonds
+    expect(ionicCharge(neutralOH[1], neutralBonds)).toBeNull()
+    expect(formula(neutralOH, neutralBonds)).toBe('CHO')
   })
 
   it('matches every catalog structure without exceeding the teaching model capacities', () => {
