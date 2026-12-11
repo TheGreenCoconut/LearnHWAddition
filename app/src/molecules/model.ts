@@ -75,6 +75,41 @@ export const usedCapacity = (atomId: string, bonds: Bond[]) => bonds.reduce(
   (sum, bond) => sum + (bond.a === atomId || bond.b === atomId ? bond.kind === 'ionic' ? 1 : bond.order : 0), 0,
 )
 
+// Ionic connectors are schematic neighbors, not shared electron pairs. A
+// completed formula unit can still be extended by dragging in more ions.
+export function ionicGroupCharge(atoms: Atom[], bonds: Bond[]): number | null {
+  if (!bonds.some(bond => bond.kind === 'ionic' && atoms.some(atom => atom.id === bond.a || atom.id === bond.b))) return null
+  return atoms.reduce((total, atom) => {
+    if (isMetal(atom.symbol)) return total + (element(atom.symbol).charge ?? 0)
+    return total + (ionicCharge(atom, bonds) ?? 0)
+  }, 0)
+}
+
+export function canExtendIonicGroup(atoms: Atom[], bonds: Bond[]): boolean {
+  return atoms.some(atom =>
+    bonds.some(bond => bond.kind === 'ionic' && (bond.a === atom.id || bond.b === atom.id))
+    && usedCapacity(atom.id, bonds) < element(atom.symbol).capacity
+    && ELEMENTS.some(candidate => connectionKind(atom, candidate) === 'ionic'),
+  )
+}
+
+export function ionicFormulaUnit(atoms: Atom[], bonds: Bond[]): string | null {
+  const ids = new Set(atoms.map(atom => atom.id))
+  const internal = bonds.filter(bond => ids.has(bond.a) && ids.has(bond.b))
+  if (!internal.length || internal.some(bond => bond.kind !== 'ionic') || ionicGroupCharge(atoms, internal) !== 0) return null
+  const counts = new Map<string, number>()
+  atoms.forEach(atom => counts.set(atom.symbol, (counts.get(atom.symbol) ?? 0) + 1))
+  const gcd = (a: number, b: number): number => b ? gcd(b, a % b) : a
+  const divisor = [...counts.values()].reduce(gcd)
+  const taken = new Map<string, number>()
+  const reduced = atoms.filter(atom => {
+    const current = taken.get(atom.symbol) ?? 0
+    taken.set(atom.symbol, current + 1)
+    return current < counts.get(atom.symbol)! / divisor
+  })
+  return formula(reduced)
+}
+
 export function connectionKind(a: Pick<Atom, 'symbol'>, b: Pick<Atom, 'symbol'>): Bond['kind'] | null {
   const ea = element(a.symbol), eb = element(b.symbol)
   if (!ea.capacity || !eb.capacity) return null

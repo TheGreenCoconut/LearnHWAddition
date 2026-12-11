@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CATALOG, matchCatalog } from './catalog'
-import { BOND_SPACING, ELEMENTS, components, connect, connectOverlappingAtoms, connectionKind, element, formula, ionicCharge, knownCompound, knownName, removeMolecule, restoreWorkspace, usedCapacity, type Atom, type Workspace } from './model'
+import { BOND_SPACING, ELEMENTS, canExtendIonicGroup, components, connect, connectOverlappingAtoms, connectionKind, element, formula, ionicCharge, ionicFormulaUnit, ionicGroupCharge, knownCompound, knownName, removeMolecule, restoreWorkspace, usedCapacity, type Atom, type Workspace } from './model'
 
 const atom = (id: string, symbol: string): Atom => ({ id, symbol, x: 100, y: 100 })
 const empty = (atoms: Atom[]): Workspace => ({ atoms, bonds: [] })
@@ -61,6 +61,28 @@ describe('molecule builder chemistry boundaries', () => {
     expect(formula(atoms)).toBe('CaCl₂')
     expect(knownName(atoms, finished.bonds)).toBe('Calcium chloride')
     expect(connect(finished, 'cl1', 'cl2').workspace).toBe(finished)
+  })
+
+  it('shows charge balance for an ionic formula unit and an unfinished group', () => {
+    const atoms = [atom('be', 'Be'), atom('o', 'O'), atom('cl', 'Cl')]
+    const first = connect(empty(atoms), 'be', 'o').workspace
+    expect(ionicGroupCharge(atoms.slice(0, 2), first.bonds)).toBe(0)
+    expect(ionicFormulaUnit(atoms.slice(0, 2), first.bonds)).toBe('BeO')
+    expect(canExtendIonicGroup(atoms.slice(0, 2), first.bonds)).toBe(true)
+    const extra = connect(first, 'be', 'cl').workspace
+    expect(ionicGroupCharge(atoms, extra.bonds)).toBe(-1)
+    expect(ionicFormulaUnit(atoms, extra.bonds)).toBeNull()
+    const repeated = [atom('be1', 'Be'), atom('be2', 'Be'), atom('o1', 'O'), atom('o2', 'O')]
+    const cluster: Workspace = { atoms: repeated, bonds: [
+      { id: 'a', a: 'be1', b: 'o1', kind: 'ionic', order: 1 },
+      { id: 'b', a: 'be2', b: 'o2', kind: 'ionic', order: 1 },
+      { id: 'c', a: 'be1', b: 'o2', kind: 'ionic', order: 1 },
+    ] }
+    expect(ionicFormulaUnit(cluster.atoms, cluster.bonds)).toBe('BeO')
+    const saltAtoms = [atom('mg', 'Mg'), atom('cl1', 'Cl'), atom('cl2', 'Cl')]
+    const salt = connect(connect(empty(saltAtoms), 'mg', 'cl1').workspace, 'mg', 'cl2').workspace
+    expect(ionicGroupCharge(saltAtoms, salt.bonds)).toBe(0)
+    expect(canExtendIonicGroup(saltAtoms, salt.bonds)).toBe(false)
   })
 
   it('keeps separate models separate and rejects noble gas bonds', () => {
