@@ -30,11 +30,10 @@
 .mb-element--selected .mb-element-number { left: 7px; }
 .mb-element--selected .mb-element-mass { right: 7px; }
 .mb-workspace-panel { min-width: 0; }
+.mb-workspace-title { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin-bottom: .5rem; }
+.mb-workspace-title .h5 { margin: 0; }
 .mb-workspace-top { flex-wrap: wrap; }
-.mb-workspace-intro { flex: 1 1 220px; min-width: 0; }
-.mb-actions .btn.mb-chemistry-open:not(:disabled) { background: transparent; border-color: var(--hw-red); color: var(--hw-red); }
-.mb-actions .btn.mb-chemistry-open:not(:disabled):hover { background: var(--hw-gold); border-color: var(--hw-gold); color: #000; }
-.mb-workspace-top .muted { margin-bottom: .6rem; }
+.mb-workspace-top .muted { flex: 1 1 220px; min-width: 0; margin: 0; }
 .mb-actions { display: flex; gap: .35rem; flex-wrap: nowrap; }
 .mb-actions .btn { font-size: .85rem; min-height: 36px; }
 .mb-actions .btn:not(:disabled) { background: #e60000; border-color: #e60000; color: #fff; }

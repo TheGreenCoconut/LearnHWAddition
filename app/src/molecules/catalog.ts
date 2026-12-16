@@ -63,6 +63,14 @@ export const CATALOG: CatalogEntry[] = [
   entry('Dimethyl ether', 'CH₃OCH₃', 'C O C H H H H H H', '0-1 1-2 0-3 0-4 0-5 2-6 2-7 2-8'),
   entry('Formic acid', 'HCOOH', 'C O O H H', '0=1 0-2 0-3 2-4'),
   entry('Acetic acid', 'CH₃COOH', 'C C O O H H H H', '0-1 1=2 1-3 0-4 0-5 0-6 3-7'),
+  // Neutral acid structures from PubChem CIDs 1032, 757, and 971.
+  entry('Propionic acid', 'CH₃CH₂COOH', 'C C C O O H H H H H H', '0-1 1-2 2=3 2-4 0-5 0-6 0-7 1-8 1-9 4-10'),
+  entry('Glycolic acid', 'HOCH₂COOH', 'C C O O O H H H H', '0-1 0-2 1=3 1-4 0-5 0-6 2-7 4-8'),
+  entry('Oxalic acid', '(COOH)₂', 'C C O O O O H H', '0-1 0=2 0-3 1=4 1-5 3-6 5-7'),
+  // Three covalent As connections fit the current teaching model. PubChem CIDs 23969, 24570, and 24571.
+  entry('Arsine', 'AsH₃', 'As H H H', '0-1 0-2 0-3'),
+  entry('Arsenic trichloride', 'AsCl₃', 'As Cl Cl Cl', '0-1 0-2 0-3'),
+  entry('Arsenic trifluoride', 'AsF₃', 'As F F F', '0-1 0-2 0-3'),
   hydroxide('Li', 'Lithium hydroxide', 1),
   hydroxide('Na', 'Sodium hydroxide', 1),
   hydroxide('K', 'Potassium hydroxide', 1),
