@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type DragEvent, type PointerEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type DragEvent, type PointerEvent } from 'react'
 import { useLocation } from 'react-router-dom'
 import { CATALOG } from './catalog'
 import { ELEMENTS, canExtendIonicGroup, components, connect, connectOverlappingAtoms, connectionKind, element, formula, ionicCharge, ionicFormulaUnit, ionicGroupCharge, isMetal, knownCompound, removeMolecule, restoreWorkspace, usedCapacity, type Atom, type Bond, type Element, type Workspace } from './model'
@@ -208,14 +208,33 @@ export default function MoleculeBuilder() {
     if (svgRef.current?.hasPointerCapture(event.pointerId)) svgRef.current.releasePointerCapture(event.pointerId)
   }
 
-  function removeAtom() {
-    if (selected?.type !== 'atom') return
-    const id = selected.id
-    setWorkspace(current => ({ atoms: current.atoms.filter(atom => atom.id !== id), bonds: current.bonds.filter(bond => bond.a !== id && bond.b !== id) }))
+  const deleteSelected = useCallback(() => {
+    if (!selected) return
+    if (selected.type === 'atom') {
+      const id = selected.id
+      setWorkspace(current => ({ atoms: current.atoms.filter(atom => atom.id !== id), bonds: current.bonds.filter(bond => bond.a !== id && bond.b !== id) }))
+      setNotice('Atom removed. Your workspace saves automatically.')
+    } else {
+      const id = selected.id
+      setWorkspace(current => ({ ...current, bonds: current.bonds.filter(bond => bond.id !== id) }))
+      setNotice('Bond removed. Both atoms remain in the workspace.')
+    }
     setSelected(null)
     setPendingBond(null)
-    setNotice('Atom removed. Your workspace saves automatically.')
-  }
+  }, [selected])
+
+  useEffect(() => {
+    if (!selected || showChemistry) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Delete' && event.key !== 'Backspace') return
+      if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return
+      if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) return
+      event.preventDefault()
+      deleteSelected()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [selected, showChemistry, deleteSelected])
 
   function removeSelectedMolecule() {
     if (selected?.type !== 'atom') return
@@ -224,15 +243,6 @@ export default function MoleculeBuilder() {
     setSelected(null)
     setPendingBond(null)
     setNotice('Molecule removed. Other models remain in the workspace.')
-  }
-
-  function unbond() {
-    if (selected?.type !== 'bond') return
-    const id = selected.id
-    setWorkspace(current => ({ ...current, bonds: current.bonds.filter(bond => bond.id !== id) }))
-    setSelected(null)
-    setPendingBond(null)
-    setNotice('Bond removed. Both atoms remain in the workspace.')
   }
 
   const selectedAtom = selected?.type === 'atom' ? workspace.atoms.find(atom => atom.id === selected.id) : null
@@ -282,7 +292,7 @@ export default function MoleculeBuilder() {
       <aside className="panel mb-guide" aria-label="How to build instructions">
         <details className="mb-guide-details">
           <summary>How to build</summary>
-          <ol><li>Drag or tap an element to add it.</li><li>Drag atoms together to connect them. Drag an open node for a covalent bond; repeat for a double or triple bond.</li><li>Select an atom or bond to remove or unbond it.</li></ol>
+          <ol><li>Drag or tap an element to add it.</li><li>Drag atoms together to connect them. Drag an open node for a covalent bond; repeat for a double or triple bond.</li><li>Select an atom or bond to remove or unbond it. Delete and Backspace also work.</li></ol>
           <div className="mb-legend"><span className="mb-legend-line" /> Covalent bond</div>
           <div className="mb-legend"><span className="mb-legend-line mb-legend-line--ionic" /> Ionic connection</div>
         </details>
@@ -333,10 +343,10 @@ export default function MoleculeBuilder() {
 
       <section className="panel mb-workspace-panel" aria-label="Molecule workspace">
         <div className="mb-panel-heading mb-workspace-top">
-          <div><div className="mb-workspace-title"><h2 className="h5">Workspace</h2><button ref={chemistryButtonRef} type="button" className="btn btn--outline btn--sm mb-chemistry-open" aria-controls="mb-chemistry-panel" aria-expanded={showChemistry} onClick={() => setShowChemistry(current => !current)}>Learn the chemistry</button></div><p className="muted">Drag an atom to move its model. Select a bond to unbond its atoms.</p></div>
+          <div><div className="mb-workspace-title"><h2 className="h5">Workspace</h2><button ref={chemistryButtonRef} type="button" className="btn btn--outline btn--sm mb-chemistry-open" aria-controls="mb-chemistry-panel" aria-expanded={showChemistry} onClick={() => setShowChemistry(current => !current)}>Learn the chemistry</button></div><p className="muted">Drag an atom to move its model. Select an atom or bond, then press Delete or Backspace to remove it.</p></div>
           <div className="mb-actions">
-            {selectedBond ? <button type="button" className="btn btn--outline btn--sm" onClick={unbond}>Unbond</button> : <>
-              <button type="button" className="btn btn--outline btn--sm" disabled={!selectedAtom} onClick={removeAtom}>Remove atom</button>
+            {selectedBond ? <button type="button" className="btn btn--outline btn--sm" onClick={deleteSelected}>Unbond</button> : <>
+              <button type="button" className="btn btn--outline btn--sm" disabled={!selectedAtom} onClick={deleteSelected}>Remove atom</button>
               <button type="button" className="btn btn--outline btn--sm" disabled={!selectedAtom} onClick={removeSelectedMolecule}>Remove molecule</button>
             </>}
             <button type="button" className="btn btn--ghost btn--sm" disabled={!workspace.atoms.length} onClick={() => { if (window.confirm('Clear every model from this workspace?')) { setWorkspace({ atoms: [], bonds: [] }); setSelected(null); setNotice('Workspace cleared.') } }}>Clear all</button>

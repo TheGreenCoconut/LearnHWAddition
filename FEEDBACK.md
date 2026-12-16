@@ -7,8 +7,9 @@ These are the reviews Quinn supplied on 2026-12-15. The text below preserves the
 - Branch: `Peer-Review`.
 - The approved Molecule ideas panel below Selection offers water, table salt, carbon dioxide, and acetic acid. It shows diagrams, short notes, and live build steps. Clicking the selected idea again closes its details. How to build remains compact above Selection.
 - The approved Learn the chemistry button beside Workspace opens a short panel over the canvas with general covalent and ionic explanations, including double and triple bonds and how compatible ions can extend a crystal diagram. This placement avoids making the left sidebar taller.
+- Delete and Backspace now remove a selected atom or unbond a selected connection. The shortcuts are inactive while typing in a form field or using the chemistry panel.
 - Earlier progress notes are in `/Users/quinnharris/codex/progress.md` under 2026-12-15.
-- Other feedback remains open, including keyboard shortcuts and broader chemistry support. Do not assume all requested acids or arsenic compounds are currently supported.
+- Broader chemistry support remains open. Do not assume all requested acids or arsenic compounds are currently supported.
 - Quinn approved committing the learning work and authorized a separate commit for the delete key improvement without another review.
 
 ## Reviews (verbatim)
