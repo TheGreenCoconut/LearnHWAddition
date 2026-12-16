@@ -10,6 +10,7 @@ These are the reviews Quinn supplied on 2026-12-15. The text below preserves the
 - Delete and Backspace now remove a selected atom or unbond a selected connection. The shortcuts are inactive while typing in a form field or using the chemistry panel.
 - Remove atom is available again for touch users, and Learn the chemistry sits beside the Workspace heading with the workspace actions on the row below. Quinn approved this layout.
 - The reviewed catalog includes three more neutral acids (propionic, glycolic, oxalic) and three arsenic structures (arsine, arsenic trichloride, arsenic trifluoride). These entries fit the existing bond rules, and Quinn approved them.
+- The catalog expansion adds 46 neutral molecules and brings the named catalog to 100 structures, including the existing ionic formula units. Every catalog entry must match a distinct supported bond pattern and fit the builder's per-element capacities. Quinn approved committing this expansion and opening a pull request into `main`.
 - Earlier progress notes are in `/Users/quinnharris/codex/progress.md` under 2026-12-15.
 - Broader chemistry support remains open. The builder does not model acid dissociation, charged polyatomic ions, or every arsenic compound.
 - Quinn approved committing the learning work and authorized a separate commit for the delete key improvement without another review.
