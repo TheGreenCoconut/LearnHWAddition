@@ -6,7 +6,7 @@ The Molecule ideas panel sits below Selection, after the compact How to build gu
 
 The Learn the chemistry button beside the Workspace heading opens a short panel over the workspace. It explains covalent single, double, and triple bonds and ionic attraction and crystal extension without lengthening the left sidebar.
 
-With an atom or bond selected, Delete or Backspace removes the atom or unbonds the connection. The shortcuts are inactive while typing in a form field or using the chemistry panel.
+With an atom or bond selected, Delete or Backspace removes the atom or unbonds the connection. The workspace action row offers Learn the chemistry, Remove molecule or Unbond, and Clear all. The shortcuts are inactive while typing in a form field or using the chemistry panel.
 
 ## Build and deploy
 

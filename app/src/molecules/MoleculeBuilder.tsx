@@ -343,10 +343,10 @@ export default function MoleculeBuilder() {
 
       <section className="panel mb-workspace-panel" aria-label="Molecule workspace">
         <div className="mb-panel-heading mb-workspace-top">
-          <div><div className="mb-workspace-title"><h2 className="h5">Workspace</h2><button ref={chemistryButtonRef} type="button" className="btn btn--outline btn--sm mb-chemistry-open" aria-controls="mb-chemistry-panel" aria-expanded={showChemistry} onClick={() => setShowChemistry(current => !current)}>Learn the chemistry</button></div><p className="muted">Drag an atom to move its model. Select an atom or bond, then press Delete or Backspace to remove it.</p></div>
+          <div className="mb-workspace-intro"><h2 className="h5">Workspace</h2><p className="muted">Drag to move. Delete or Backspace removes the selection.</p></div>
           <div className="mb-actions">
+            <button ref={chemistryButtonRef} type="button" className="btn btn--outline btn--sm mb-chemistry-open" aria-controls="mb-chemistry-panel" aria-expanded={showChemistry} onClick={() => setShowChemistry(current => !current)}>Learn the chemistry</button>
             {selectedBond ? <button type="button" className="btn btn--outline btn--sm" onClick={deleteSelected}>Unbond</button> : <>
-              <button type="button" className="btn btn--outline btn--sm" disabled={!selectedAtom} onClick={deleteSelected}>Remove atom</button>
               <button type="button" className="btn btn--outline btn--sm" disabled={!selectedAtom} onClick={removeSelectedMolecule}>Remove molecule</button>
             </>}
             <button type="button" className="btn btn--ghost btn--sm" disabled={!workspace.atoms.length} onClick={() => { if (window.confirm('Clear every model from this workspace?')) { setWorkspace({ atoms: [], bonds: [] }); setSelected(null); setNotice('Workspace cleared.') } }}>Clear all</button>

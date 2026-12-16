@@ -31,11 +31,11 @@
 .mb-element--selected .mb-element-mass { right: 7px; }
 .mb-workspace-panel { min-width: 0; }
 .mb-workspace-top { flex-wrap: wrap; }
-.mb-workspace-title { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
-.mb-workspace-title .h5 { margin: 0; }
-.mb-chemistry-open { min-height: 32px; font-size: .85rem; }
+.mb-workspace-intro { flex: 1 1 220px; min-width: 0; }
+.mb-actions .btn.mb-chemistry-open:not(:disabled) { background: transparent; border-color: var(--hw-red); color: var(--hw-red); }
+.mb-actions .btn.mb-chemistry-open:not(:disabled):hover { background: var(--hw-gold); border-color: var(--hw-gold); color: #000; }
 .mb-workspace-top .muted { margin-bottom: .6rem; }
-.mb-actions { display: flex; gap: .35rem; flex-wrap: wrap; }
+.mb-actions { display: flex; gap: .35rem; flex-wrap: nowrap; }
 .mb-actions .btn { font-size: .85rem; min-height: 36px; }
 .mb-actions .btn:not(:disabled) { background: #e60000; border-color: #e60000; color: #fff; }
 .mb-actions .btn:not(:disabled):hover { background: #c90000; border-color: #c90000; color: #fff; }
@@ -101,4 +101,4 @@
 .mb-lesson-done { color: #426341; }
 .mb-lesson-done::marker { content: '✓  '; }
 .mb-lesson .mb-lesson-success { margin-top: .8rem; padding: .6rem; background: #eaf4e8; color: #254d27; font-weight: 700; }
-@media (max-width: 720px) { .mb-layout { display: flex; flex-direction: column; padding: .75rem; } .mb-layout > * { width: 100%; } .mb-sidebar, .mb-main { width: 100%; } .mb-canvas { min-height: 300px; } }
+@media (max-width: 720px) { .mb-layout { display: flex; flex-direction: column; padding: .75rem; } .mb-layout > * { width: 100%; } .mb-sidebar, .mb-main { width: 100%; } .mb-actions { flex-wrap: wrap; } .mb-canvas { min-height: 300px; } }
